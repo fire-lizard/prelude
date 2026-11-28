@@ -5,6 +5,8 @@
 #include "party.h"
 #include "maplocator.h"
 #include "zsbutton.h"
+#include "zsmenubar.h"
+#include "keybinds.h"
 #include "Minimap.h"
 #include "zsconfirm.h"
 #include "ZSHelpWin.h"
@@ -266,11 +268,31 @@ int MapWin::Draw()
 }
 
 
+//the interface bar's map icon; the map is modal, so it gets that click itself
+static ZSWindow *GetBarMapIcon(RECT *r)
+{
+	ZSWindow *pBar = ZSWindow::GetMain()->GetChild(IDC_MAIN_MENUBAR);
+	ZSWindow *pIcon = pBar ? pBar->GetChild(IDC_INTERFACEBAR_MAP) : NULL;
+	if(pIcon)
+		pIcon->GetBounds(r);
+	return pIcon;
+}
+
 int MapWin::LeftButtonDown(int x, int y, int doubleClick)
 {
-	
+
 	ZSWindow *pWin;
-	
+	RECT rIcon;
+
+	//clicking the map icon again closes the map
+	if(GetBarMapIcon(&rIcon) &&
+		x >= rIcon.left && x <= rIcon.right &&
+		y >= rIcon.top && y <= rIcon.bottom)
+	{
+		State = WINDOW_STATE_DONE;
+		return TRUE;
+	}
+
 	//check to see if there's child beneath the cursor who should receive the message
 	pWin = GetChild(x,y);
 	if(pWin)
@@ -928,30 +950,45 @@ int MapWin::HandleKeys(BYTE *CurrentKeys, BYTE *LastKeys)
 	{
 		State = WINDOW_STATE_DONE;
 	}
+	//the map key opened the map, so it closes it too (only on a fresh press)
+	if(CurrentKeys[GameKeys[KEY_MAP]] & 0x80 && !(LastKeys[GameKeys[KEY_MAP]] & 0x80))
+	{
+		State = WINDOW_STATE_DONE;
+	}
 	return TRUE;
 }
 
 int MapWin::MoveMouse(long *x, long *y, long *z)
 {
-	//clamp to boundaries
-	if(*x < Bounds.left)
+	//clamp to the map window, stretched to take in the bar's map icon so it can be clicked to close
+	RECT rClamp = Bounds;
+	RECT rIcon;
+	if(GetBarMapIcon(&rIcon))
 	{
-		*x = Bounds.left;
-	}
-	else
-	if(*x > Bounds.right)
-	{
-		*x = Bounds.right;
+		if(rIcon.left < rClamp.left) rClamp.left = rIcon.left;
+		if(rIcon.top < rClamp.top) rClamp.top = rIcon.top;
+		if(rIcon.right > rClamp.right) rClamp.right = rIcon.right;
+		if(rIcon.bottom > rClamp.bottom) rClamp.bottom = rIcon.bottom;
 	}
 
-	if(*y < Bounds.top)
+	if(*x < rClamp.left)
 	{
-		*y = Bounds.top;
+		*x = rClamp.left;
 	}
 	else
-	if(*y > Bounds.bottom)
+	if(*x > rClamp.right)
 	{
-		*y = Bounds.bottom;
+		*x = rClamp.right;
+	}
+
+	if(*y < rClamp.top)
+	{
+		*y = rClamp.top;
+	}
+	else
+	if(*y > rClamp.bottom)
+	{
+		*y = rClamp.bottom;
 	}
 
 	//check for child

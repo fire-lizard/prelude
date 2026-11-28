@@ -3177,6 +3177,19 @@ void World::CleanDynamic()
 
 }
 
+//finishes the current pass over the creature list, stopping early at Deadline.
+//This used to run in a spin loop until the frame's time was up, so how many creatures
+//got updated depended on CPU speed; now it's at most one pass per frame.
+void World::UpdateOffScreenCreaturePass(DWORD Deadline)
+{
+	if(GameState != GAME_STATE_NORMAL || !Creature::GetFirst())
+		return;
+	do
+	{
+		UpdateOffScreenCreatures();
+	} while(pOffScreenCreature && (int)(Deadline - timeGetTime()) > 0);
+}
+
 void World::UpdateOffScreenCreatures()
 {
 

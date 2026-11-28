@@ -41,6 +41,7 @@
 #include "inventorywin.h"
 #include "ZSCaveEdit.h"
 #include "CombatManager.h"
+#include "keybinds.h"
 
 #define IDC_DESCRIBE			99887766
 #define IDC_SCRIPT_WINDOW	666666
@@ -113,6 +114,8 @@ ZSMainWindow::ZSMainWindow()
 
 	DescribeWin->SetBounds(&rNewBounds);
 */
+	LoadKeyBindings("keys.ini");
+
 	pMenuBar = new ZSMenuBar(IDC_MAIN_MENUBAR,0,0,800,100);
 
 	pMenuBar->Show();
@@ -1068,7 +1071,7 @@ int ZSMainWindow::HandleKeys(BYTE *CurrentKeys, BYTE *LastKeys)
 
 
 //bring up help window
-	if(CurrentKeys[DIK_SLASH] & 0x80 && !(LastKeys[DIK_SLASH] & 0x80))
+	if(TAPPED(GameKeys[KEY_HELP]))
 	{
 		//help window
 		ZSHelpWin *HelpWin;
@@ -1425,7 +1428,7 @@ if(PreludeWorld->IsEdittingEnabled())
 #endif
 
 //defend if in combat
-	if(CurrentKeys[DIK_D] & 0x80 && !(LastKeys[DIK_D] & 0x80))
+	if(TAPPED(GameKeys[KEY_DEFEND]))
 	{
 		if(PreludeWorld->GetGameState() == GAME_STATE_COMBAT && pThing->GetMajorAction()->GetType() == ACTION_USER)
 		{
@@ -1435,7 +1438,7 @@ if(PreludeWorld->IsEdittingEnabled())
 	}
 
 //wait if in combat
-	if(CurrentKeys[DIK_W] & 0x80 && !(LastKeys[DIK_W] & 0x80))
+	if(TAPPED(GameKeys[KEY_WAIT]))
 	{
 		if(PreludeWorld->GetGameState() == GAME_STATE_COMBAT && pThing->GetMajorAction()->GetType() == ACTION_USER)
 		{
@@ -1473,7 +1476,7 @@ if(PreludeWorld->IsEdittingEnabled())
 		}
 	}
 
-	if(CurrentKeys[DIK_Q] & 0x80 && !(LastKeys[DIK_Q] & 0x80))
+	if(TAPPED(GameKeys[KEY_QUICKSAVE]))
 	{
 		if(PreludeWorld->InCombat() || CurrentKeys[DIK_LCONTROL] & 0x80 || CurrentKeys[DIK_RCONTROL] & 0x80)
 		{
@@ -1485,7 +1488,7 @@ if(PreludeWorld->IsEdittingEnabled())
 		}
 	}
 
-	if (CurrentKeys[DIK_F5] & 0x80 && !(LastKeys[DIK_F5] & 0x80)) {
+	if (TAPPED(GameKeys[KEY_QUICKSAVE_ALT])) {
 		if (PreludeWorld->InCombat() || CurrentKeys[DIK_LCONTROL] & 0x80 || CurrentKeys[DIK_RCONTROL] & 0x80) {
 
 		}
@@ -1494,7 +1497,7 @@ if(PreludeWorld->IsEdittingEnabled())
 		}
 	}
 
-	if(CurrentKeys[DIK_S] & 0x80 && !(LastKeys[DIK_S] & 0x80))
+	if(TAPPED(GameKeys[KEY_SAVE]))
 	{
 		if((PreludeWorld->GetGameState() != GAME_STATE_COMBAT) && (CurrentKeys[DIK_LCONTROL] & 0x80 || CurrentKeys[DIK_RCONTROL] & 0x80))
 		{
@@ -1527,7 +1530,7 @@ if(PreludeWorld->IsEdittingEnabled())
 
 
 	
-	if(PRESSED(DIK_I))
+	if(PRESSED(GameKeys[KEY_CHARACTER]))
 	{
 		RunCharacterWin(PreludeParty.GetLeader());
 		return TRUE;
@@ -1535,7 +1538,7 @@ if(PreludeWorld->IsEdittingEnabled())
 
 if(PreludeWorld->GetGameState() != GAME_STATE_COMBAT)
 {
-	if(CurrentKeys[DIK_L] & 0x80 && !(LastKeys[DIK_L] & 0x80))
+	if(TAPPED(GameKeys[KEY_LOAD]))
 	{
 		LoadWin *pLoadWin;
 		pLoadWin = new LoadWin(-1,100,100,500,400);
@@ -1548,30 +1551,26 @@ if(PreludeWorld->GetGameState() != GAME_STATE_COMBAT)
 		return TRUE;
 	}
 
-	if(CurrentKeys[DIK_TAB] & 0x80 && !(LastKeys[DIK_TAB] & 0x80))
+	if(TAPPED(GameKeys[KEY_MAP])
+			&& PreludeWorld->GetGameState() != GAME_STATE_COMBAT
+			&& Valley == PreludeWorld->GetArea(0))
 	{
-		if(PreludeWorld->GetGameState() != GAME_STATE_COMBAT
-				&&
-				Valley == PreludeWorld->GetArea(0))
-		{
-			MapWin *pMap;
-			pMap = new MapWin;
-			pMap->Show();
-			this->AddTopChild(pMap);
-			SetFocus(pMap);
-			pMap->GoModal();
-			pMap->ReleaseFocus();
-			this->RemoveChild(pMap);
-		}
-		else
-		if(PreludeWorld->InCombat())
-		{
-			TabToNextTarget();
-
-		}
+		MapWin *pMap;
+		pMap = new MapWin;
+		pMap->Show();
+		this->AddTopChild(pMap);
+		SetFocus(pMap);
+		pMap->GoModal();
+		pMap->ReleaseFocus();
+		this->RemoveChild(pMap);
+	}
+	else
+	if(TAPPED(GameKeys[KEY_NEXT_TARGET]) && PreludeWorld->InCombat())
+	{
+		TabToNextTarget();
 	}
 
-	if(PRESSED(DIK_1))
+	if(PRESSED(GameKeys[KEY_MEMBER1]))
 	{
 		if(PreludeParty.GetNumMembers() >= 1)
 		{
@@ -1581,7 +1580,7 @@ if(PreludeWorld->GetGameState() != GAME_STATE_COMBAT)
 	}
 
 
-	if(PRESSED(DIK_2))
+	if(PRESSED(GameKeys[KEY_MEMBER2]))
 	{
 		if(PreludeParty.GetNumMembers() >= 2)
 		{
@@ -1589,7 +1588,7 @@ if(PreludeWorld->GetGameState() != GAME_STATE_COMBAT)
 		}
 		return TRUE;
 	}
-	if(PRESSED(DIK_3))
+	if(PRESSED(GameKeys[KEY_MEMBER3]))
 	{
 		if(PreludeParty.GetNumMembers() >= 3)
 		{
@@ -1598,7 +1597,7 @@ if(PreludeWorld->GetGameState() != GAME_STATE_COMBAT)
 		return TRUE;
 	}
 	
-	if(PRESSED(DIK_4))
+	if(PRESSED(GameKeys[KEY_MEMBER4]))
 	{
 		if(PreludeParty.GetNumMembers() >= 4)
 		{
@@ -1607,7 +1606,7 @@ if(PreludeWorld->GetGameState() != GAME_STATE_COMBAT)
 		return TRUE;
 	}
 	
-	if(PRESSED(DIK_5))
+	if(PRESSED(GameKeys[KEY_MEMBER5]))
 	{
 		if(PreludeParty.GetNumMembers() >= 5)
 		{
@@ -1616,7 +1615,7 @@ if(PreludeWorld->GetGameState() != GAME_STATE_COMBAT)
 		return TRUE;
 	}
 
-	if(PRESSED(DIK_6))
+	if(PRESSED(GameKeys[KEY_MEMBER6]))
 	{
 		if(PreludeParty.GetNumMembers() >= 6)
 		{
@@ -1629,7 +1628,7 @@ if(PreludeWorld->GetGameState() != GAME_STATE_COMBAT)
 
 //the main menu is available in combat too - it hides its own Save button when
 //the game state is combat
-	if(TAPPED(DIK_O) || TAPPED(DIK_ESCAPE))
+	if(TAPPED(GameKeys[KEY_OPTIONS]) || TAPPED(DIK_ESCAPE))
 	{
 		//open map screen
 		ZSMainOptionsMenu *pOpMenu;
@@ -1644,13 +1643,13 @@ if(PreludeWorld->GetGameState() != GAME_STATE_COMBAT)
 		return TRUE;
 	}
 
-	if(PreludeWorld->InCombat() && CurrentKeys[DIK_TAB] & 0x80 && !(LastKeys[DIK_TAB] & 0x80))
+	if(PreludeWorld->InCombat() && TAPPED(GameKeys[KEY_NEXT_TARGET]))
 	{
 		
 			TabToNextTarget();
 	}
 	
-	if(PRESSED(DIK_R))
+	if(PRESSED(GameKeys[KEY_REST]))
 	{
 		//show ranges
 		if(PreludeWorld->GetGameState() == GAME_STATE_COMBAT || PreludeWorld->GetCurAreaNum())
@@ -1980,16 +1979,15 @@ int ZSMainWindow::GoModal()
 		pGoddessTextures[2]->SetSurface(pGoddessTextures[3]->GetSurface());
 		pGoddessTextures[3]->SetSurface(lpddsTemp);
 		
-		while(timeGetTime() < NextFrame) 
-		{
-			//update creatures
-			PreludeWorld->UpdateOffScreenCreatures();
-	
-			//perform memory clean-up;
-			PreludeWorld->CleanOffScreenChunks();
-			PreludeWorld->CleanOffScreenChunks();
-			//do AI updates and what-not here
-		}
+		//update creatures, one pass, no later than the frame deadline
+		PreludeWorld->UpdateOffScreenCreaturePass(NextFrame);
+
+		//perform memory clean-up;
+		PreludeWorld->CleanOffScreenChunks();
+		PreludeWorld->CleanOffScreenChunks();
+
+		//sleep out the rest of the frame instead of spinning on the clock
+		WaitForFrame(NextFrame);
 	}
 	
 	
@@ -2144,10 +2142,7 @@ int ZSMainWindow::DrawAndUpdate()
 	//		Valley->LookAt(Valley->GetActiveCombatant());
 	}
 	
-	while(timeGetTime() < NextFrame) 
-	{
-		//do AI updates and what-not here
-	}
+	WaitForFrame(NextFrame);
 	FrameNum ++;
 	Frame++;
 	Frame = Frame % 30;
