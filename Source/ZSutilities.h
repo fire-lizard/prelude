@@ -54,6 +54,9 @@ void SafeExit(const char *ErrorMessage);
 void PreludeFrameTick();
 void StartHangWatchdog();
 
+//sleeps until timeGetTime() reaches NextFrame, instead of spinning a core on the clock
+void WaitForFrame(DWORD NextFrame);
+
 int GetInt(FILE *fp);
 
 float GetFloat(FILE *fp);

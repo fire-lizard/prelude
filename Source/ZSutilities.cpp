@@ -191,6 +191,16 @@ static DWORD WINAPI HangWatchdog(LPVOID)
 }
 #endif
 
+void WaitForFrame(DWORD NextFrame)
+{
+	//signed difference, so a timeGetTime() wrap can't turn this into a 49 day sleep
+	int Left;
+	while((Left = (int)(NextFrame - timeGetTime())) > 0)
+	{
+		Sleep(Left);
+	}
+}
+
 void StartHangWatchdog()
 {
 #ifdef _WIN32

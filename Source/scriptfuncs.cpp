@@ -1772,10 +1772,7 @@ ScriptArg *ScriptDrawScreen(ScriptArg *ArgList, ScriptArg *pDestination)
 	
 	NextFrame = LastFrame + ((ZSMainWindow *)ZSWindow::GetMain())->GetFrameRate();
 	
-	while(timeGetTime() < NextFrame) 
-	{
-		//do AI updates and what-not here
-	}
+	WaitForFrame(NextFrame);
 	
 	((ZSMainWindow *)ZSWindow::GetMain())->SetTarget(NULL);
 
@@ -3716,10 +3713,7 @@ ScriptArg *fade(ScriptArg *ArgList, ScriptArg *pDestination)
 		Engine->Graphics()->SetRenderState(D3DRENDERSTATE_ZENABLE,TRUE);
 		CurAlpha += AlphaMod;
 
-		while(timeGetTime() < NextFrame) 
-		{
-			//do AI updates and what-not here
-		}
+		WaitForFrame(NextFrame);
 	}
 
 	return pDestination; 

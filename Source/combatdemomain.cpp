@@ -304,6 +304,11 @@ int main(int argc, char * argv[]) {
 	
 	INIT_DEBUG();
 
+#ifdef _WIN32
+	//1ms timer resolution, so WaitForFrame's Sleep() wakes on time instead of on the 15.6ms tick
+	timeBeginPeriod(1);
+#endif
+
 	debug_info("Version %i", VERSION_NUMBER);
 
 	//uncomment for demo version

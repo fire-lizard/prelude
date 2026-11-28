@@ -357,6 +357,13 @@ void ZSGraphicsSystem::Flip()
 	//proof that the game is still alive, for the hang watchdog
 	PreludeFrameTick();
 
+	//cap every draw loop at ~66 fps. Modal windows (menus, map, dialogue) draw and flip
+	//back to back with no wait, and vsync isn't guaranteed to hold them. The main game
+	//loop paces itself at 33ms, so this never slows it.
+	static DWORD LastFlip = 0;
+	WaitForFrame(LastFlip + 15);
+	LastFlip = timeGetTime();
+
 	// Flip pages
 	if (!Windowed) 
 	{

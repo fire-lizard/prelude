@@ -6,7 +6,7 @@ option(SOUND_DRIVER_MINIAUDIO "Use MiniAudio sound driver" ON)
 option(BACKPORT_18            "Backport 1.8 updates"       ON)
 
 if(WIN32 OR APPLE)
-add_subdirectory("external/glfw-3.4")
+add_subdirectory("external/glfw-3.5.1")
 add_subdirectory("external/glew-2.3.1" EXCLUDE_FROM_ALL)
 else()
 find_package(glfw3 REQUIRED)
@@ -54,6 +54,7 @@ set(SOURCE_FILES
 	Source/inventorywin.cpp
 	Source/items.cpp
 	Source/journal.cpp
+	Source/keybinds.cpp
 	Source/LoadObject.cpp
 	Source/Locator.cpp
 	Source/MainWindow.cpp

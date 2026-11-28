@@ -387,6 +387,7 @@ public:
 	
 	void GetUpdateRect(RECT *pRect) { *pRect = UpdateRect; }
 	void UpdateOffScreenCreatures();
+	void UpdateOffScreenCreaturePass(DWORD Deadline);
 	void CleanOffScreenChunks();
 
 	char *GetTown(int x, int y);
