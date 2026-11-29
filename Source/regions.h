@@ -179,6 +179,7 @@ public:
 
 	int AddObject(Object *pAddObject);
 	void RemoveObject(Object *pToRemove);
+	void RemoveCorpses(); // deletes Corpse objects here and in every sub-region
 	void ClearTile(int x, int y);
 
 	int GetID() { return ID; }
