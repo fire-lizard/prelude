@@ -5485,7 +5485,7 @@ ACTION_RESULT_T Creature::Die()
 		//POSSESSED LEAVE NO CORPSES
 		if(this->GetMesh() != Engine->GetMesh("majpossessed"))
 		{
-			pBlood = new Object;
+			pBlood = new Corpse; // a Corpse so a load can sweep it with the body
 			pBlood->SetPosition(this->GetPosition());
 			pBlood->GetPosition()->z += 0.1f;
 			pBlood->SetMesh(Engine->GetMesh("blood1"));

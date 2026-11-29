@@ -1,4 +1,5 @@
 #include "regions.h"
+#include "Corpse.h"
 #include "ZSEngine.h"
 #include "World.h"
 #include "portals.h"
@@ -1666,6 +1667,36 @@ void Region::RemoveObject(Object *pToRemove)
 	}
 
 	return;
+}
+
+void Region::RemoveCorpses()
+{
+	Object *pLast = NULL;
+	Object *pOb = pObjectList;
+	while(pOb)
+	{
+		Object *pNext = pOb->GetNext();
+		if(dynamic_cast<Corpse *>(pOb))
+		{
+			if(pLast)
+				pLast->SetNext(pNext);
+			else
+				pObjectList = pNext;
+			NumObjects--;
+			delete pOb;
+		}
+		else
+		{
+			pLast = pOb;
+		}
+		pOb = pNext;
+	}
+	pObjectListEnd = pLast;
+
+	for(Region *pSub = SubRegions; pSub; pSub = pSub->GetNext())
+	{
+		pSub->RemoveCorpses();
+	}
 }
 
 void Region::Move(D3DVECTOR *vMoveRay)

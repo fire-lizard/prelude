@@ -2146,6 +2146,14 @@ void World::LoadGame(const char *filename)
 		Areas[n]->Clear();
 	}
 
+	// Regions stay loaded across games and are not in the save, so a body (and its blood) that fell
+	// inside one would otherwise outlive the game it died in.
+	for(n = 0; n < MAX_WORLD_REGIONS; n++)
+	{
+		if(Regions[n])
+			Regions[n]->RemoveCorpses();
+	}
+
 	//clear out the party members
 	while(PreludeParty.GetNumMembers())
 	{
