@@ -64,6 +64,9 @@ private:
 
 	FILE *StaticFile;
 
+	BYTE *RemovedTops;	//per terrain tile: RemoveTile'd but drawn as a wall top
+	void FindRemovedTops();
+
 	unsigned short *Regions;
 
 	int AreaID;
@@ -183,6 +186,7 @@ public:
 	void ClearTile(int x, int y);
 
 	BYTE GetBlocking(int x, int y);
+	BOOL IsRemovedTop(int x, int y);
 	void SetBlocking(int x, int y);
 	void ClearBlocking(int x, int y);
 
