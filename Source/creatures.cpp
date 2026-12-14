@@ -7412,6 +7412,16 @@ int LoadBinCreatures(FILE *fp)
 		pCreature = (Creature *)pCreature->GetNext();
 	}
 
+	//Viira, the Ironwood tailor, shipped with PORTRAIT "n".  Saves carry the creature
+	//table too, so give her a face on every load rather than only in creatures.txt.
+	pCreature = (Creature *)Thing::Find(Creature::GetFirst(), "Viira");
+	if(pCreature && pCreature->GetData(INDEX_PORTRAIT).String && !strcmp(pCreature->GetData(INDEX_PORTRAIT).String, "n"))
+	{
+		char *Portrait = new char[sizeof("rfAdult1")];
+		strcpy(Portrait, "rfAdult1");
+		pCreature->SetData(INDEX_PORTRAIT, Portrait);
+	}
+
 	sprintf(blarg,"There are %i Creatures\n",Creature::NumCreatures);
 	DEBUG_INFO(blarg);
 
