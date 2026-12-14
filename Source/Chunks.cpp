@@ -2015,25 +2015,14 @@ void Chunk::AddBaseTile(int TerrainToAdd, int x, int y, int angle) {
 	//obsolete only using overlay tile.  Base tiles are overlay 0
 }
 
-#ifdef OPENGL
-/**
- * Something is wrong here, the game sets the normals to very large negative
- * numbers for hidden tiles, but this makes little sense in opengl.
- * Here we just set the tiles to dimensionless sizes
- * TODO this might not be the best solution, maybe optimize these tiles away
- * in the index array
- */
-void adjustHiddenTiles(D3DVERTEX * pVerts) {
-	int i;
-	for (i = 0; i < 4; i++) {
-		if (pVerts[i].nx < -401602080) {
-			pVerts[i].x = pVerts[i].y = pVerts[i].z = 0;
-		}
-	}
-}
-#endif
-
 void Chunk::AddOverlayTile(int TerrainToAdd, int Overlay, int x, int y, int angle) {
+	unsigned short *pBaseDraw, *pDraw;
+	pBaseDraw = GetTileDraw(x, y);
+	//RemoveTile zeroes the draw list (void round caves, under water); its normals are never set
+	if (!pBaseDraw[0] && !pBaseDraw[1]) {
+		return;
+	}
+
 	D3DVERTEX *pVerts;
 	float *pBaseVerts;
 	pBaseVerts = this->GetTile(x, y);
@@ -2082,9 +2071,7 @@ void Chunk::AddOverlayTile(int TerrainToAdd, int Overlay, int x, int y, int angl
 	pVerts[3].tv = TerrainTextureCoordinates[Overlay][angle][3].tv;
 
 	//update the draw list
-	unsigned short *pBaseDraw, *pDraw;
 	int pStart = NumTerrainTiles[TerrainToAdd] * 4;
-	pBaseDraw = GetTileDraw(x, y);
 	pDraw = &TerrDrawList[TerrainToAdd][NumTerrainTiles[TerrainToAdd] * 6];
 	//is tile "flipped" or not
 	if (pBaseDraw[1] > pBaseDraw[2]) {
@@ -2103,10 +2090,6 @@ void Chunk::AddOverlayTile(int TerrainToAdd, int Overlay, int x, int y, int angl
 		pDraw[4] = pStart + 3;
 		pDraw[5] = pStart + 2;
 	}
-
-#ifdef OPENGL
-	adjustHiddenTiles(pVerts);
-#endif
 
 	NumTerrainTiles[TerrainToAdd]++;
 }
