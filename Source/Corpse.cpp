@@ -12,19 +12,10 @@ void Corpse::Draw()
 
 Corpse::~Corpse()
 {
-	if(Engine->GetTextureNum(this->GetTexture()) != -1)
-	{
-
-	}
-	else
-	{
-		if(this->pTexture)
-		{
-				delete this->pTexture;
-				this->pTexture = NULL;
-		}
-
-	}
+	//the body kept its creature's pooled sheet; deleting it left a freed node in the pool's
+	//used list, and ~TextureGroup at exit then corrupted the heap (crash on closing the game)
+	Creature::ReleaseSheet(pTexture);
+	pTexture = NULL;
 }
 		
 Corpse::Corpse(Creature *pFrom)
