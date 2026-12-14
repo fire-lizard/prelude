@@ -916,6 +916,15 @@ void Chunk::Load(FILE *fp)
 	}
 }
 
+//just the 9x9 corner heights and the draw list of a saved chunk, skipping what Load reads before them
+void Chunk::LoadShape(FILE *fp, float *Heights, unsigned short *Draw)
+{
+	fseek(fp, sizeof(int) * 2 + sizeof(int) * CHUNK_WIDTH * CHUNK_HEIGHT * (1 + NUM_OVERLAYS)
+		+ sizeof(unsigned short) * CHUNK_TILE_HEIGHT + sizeof(float) * CHUNK_TILE_WIDTH * CHUNK_TILE_HEIGHT, SEEK_CUR);
+	fread(Heights, sizeof(float), 9 * 9, fp);
+	fread(Draw, sizeof(unsigned short), CHUNK_DRAW_LENGTH, fp);
+}
+
 void Chunk::SaveBrief(FILE *fp)
 {
 	fwrite(&X,sizeof(X),1,fp);
@@ -2017,15 +2026,17 @@ void Chunk::AddBaseTile(int TerrainToAdd, int x, int y, int angle) {
 
 void Chunk::AddOverlayTile(int TerrainToAdd, int Overlay, int x, int y, int angle) {
 	unsigned short *pBaseDraw, *pDraw;
+	float *pBaseVerts;
 	pBaseDraw = GetTileDraw(x, y);
-	//RemoveTile zeroes the draw list (void round caves, under water); its normals are never set
-	if (!pBaseDraw[0] && !pBaseDraw[1]) {
+	pBaseVerts = this->GetTile(x, y);
+	//RemoveTile zeroes the draw list and its normals are never set.  Draw only the wall tops
+	//(Barrier sewers); the rest is cave void that stretches into cliffs (Lupin).
+	BOOL Removed = !pBaseDraw[0] && !pBaseDraw[1];
+	if (Removed && !Valley->IsRemovedTop(X * CHUNK_WIDTH + x, Y * CHUNK_HEIGHT + y)) {
 		return;
 	}
 
 	D3DVERTEX *pVerts;
-	float *pBaseVerts;
-	pBaseVerts = this->GetTile(x, y);
 	pVerts = &TerrVerts[TerrainToAdd][NumTerrainTiles[TerrainToAdd] * 4];
 
 	//set the position and normal of the four corners
@@ -2056,6 +2067,13 @@ void Chunk::AddOverlayTile(int TerrainToAdd, int Overlay, int x, int y, int angl
 	pVerts[3].nx = pBaseVerts[21];
 	pVerts[3].ny = pBaseVerts[22];
 	pVerts[3].nz = pBaseVerts[23];
+
+	if (Removed) {
+		for (int n = 0; n < 4; n++) {
+			pVerts[n].nx = pVerts[n].ny = 0.0f;
+			pVerts[n].nz = 1.0f;
+		}
+	}
 
 	//set the texture coordinates
 	pVerts[0].tu = TerrainTextureCoordinates[Overlay][angle][0].tu;

@@ -110,6 +110,7 @@ Area::Area()
 	UpdateSegments = NULL;
 
 	StaticFile = NULL;
+	RemovedTops = NULL;
 
 	UpdateWidth = 0;
 	UpdateHeight = 0;
@@ -150,6 +151,7 @@ Area::Area(const char *filename)
 	HighLightDataInfo.textureCoords[0].lpvData = HightLightTextureCoordinates;
 
 	StaticFile = SafeFileOpen(filename,"rb");
+	RemovedTops = NULL;
 
 	LoadHeader(StaticFile);
 
@@ -218,6 +220,8 @@ Area::~Area()
 		Clear();
 		delete[] BigMap;
 	}
+
+	delete[] RemovedTops;
 
 	if(UpdateSegments)
 	{
@@ -2219,7 +2223,7 @@ int Area::Load()
 
 	BigMap = new Chunk *[this->ChunkWidth * this->ChunkHeight];
 	ZeroMemory(BigMap, sizeof(Chunk *) * this->ChunkWidth * this->ChunkHeight);
-	
+
 	SetCurrentDirectory(Engine->GetRootDirectory());
 
 	if(!strcmp(this->Header.Name,"valley"))
@@ -2229,9 +2233,108 @@ int Area::Load()
 	else
 	{
 		pBaseTexture = Engine->GetTexture("caveterrain");
+		FindRemovedTops();
 	}
 
 	return TRUE;
+}
+
+//RemoveTile'd tiles are void, but flat ones level with walkable ground are wall tops (the
+//sewers' stone).  Cave void sits flat at the same height behind a ring of slopes, so only a
+//flood from the walkable edge tells them apart, and that needs every chunk: read them once here.
+void Area::FindRemovedTops()
+{
+	static const int DX[4] = { 1, -1, 0, 0 };
+	static const int DY[4] = { 0, 0, 1, -1 };
+	int TW = ChunkWidth * CHUNK_WIDTH;
+	int TH = ChunkHeight * CHUNK_HEIGHT;
+	float (*Corners)[4] = new float[TW * TH][4];
+	BYTE *Kind = new BYTE[TW * TH];	//0 no chunk, 1 walkable, 2 removed flat, 3 removed sloped
+	int *Stack = new int[TW * TH];
+	int Top = 0;
+	float Heights[9 * 9];
+	unsigned short Draw[CHUNK_DRAW_LENGTH];
+	int cx, cy, x, y, n, m, d, Same;
+
+	delete[] RemovedTops;
+	RemovedTops = new BYTE[TW * TH];
+	ZeroMemory(RemovedTops, TW * TH);
+	ZeroMemory(Kind, TW * TH);
+
+	for(cy = 0; cy < ChunkHeight; cy++)
+	for(cx = 0; cx < ChunkWidth; cx++)
+	{
+		if(!Header.ChunkOffsets[cx + cy * ChunkWidth])
+			continue;
+		fseek(StaticFile, Header.ChunkOffsets[cx + cy * ChunkWidth], SEEK_SET);
+		Chunk::LoadShape(StaticFile, Heights, Draw);
+		for(y = 0; y < CHUNK_HEIGHT; y++)
+		for(x = 0; x < CHUNK_WIDTH; x++)
+		{
+			n = cx * CHUNK_WIDTH + x + (cy * CHUNK_HEIGHT + y) * TW;
+			Corners[n][0] = Heights[x + y * 9];
+			Corners[n][1] = Heights[x + 1 + y * 9];
+			Corners[n][2] = Heights[x + (y + 1) * 9];
+			Corners[n][3] = Heights[x + 1 + (y + 1) * 9];
+			if(Draw[(x + y * CHUNK_WIDTH) * 6] || Draw[(x + y * CHUNK_WIDTH) * 6 + 1])
+				Kind[n] = 1;
+			else if(fmaxf(fmaxf(Corners[n][0], Corners[n][1]), fmaxf(Corners[n][2], Corners[n][3]))
+				- fminf(fminf(Corners[n][0], Corners[n][1]), fminf(Corners[n][2], Corners[n][3])) <= 0.01f)
+				Kind[n] = 2;
+			else
+				Kind[n] = 3;
+		}
+	}
+
+	//seed: flat removed tiles sharing an edge (two corners) at their height with walkable ground
+	for(n = 0; n < TW * TH; n++)
+	{
+		if(Kind[n] != 2)
+			continue;
+		for(d = 0; d < 4 && !RemovedTops[n]; d++)
+		{
+			x = n % TW + DX[d];
+			y = n / TW + DY[d];
+			if(x < 0 || y < 0 || x >= TW || y >= TH || Kind[x + y * TW] != 1)
+				continue;
+			for(Same = 0, m = 0; m < 4; m++)
+				Same += fabsf(Corners[x + y * TW][m] - Corners[n][0]) <= 0.01f;
+			if(Same >= 2)
+			{
+				RemovedTops[n] = 1;
+				Stack[Top++] = n;
+			}
+		}
+	}
+
+	//spread across flat removed tiles of the same height
+	while(Top)
+	{
+		n = Stack[--Top];
+		for(d = 0; d < 4; d++)
+		{
+			x = n % TW + DX[d];
+			y = n / TW + DY[d];
+			if(x < 0 || y < 0 || x >= TW || y >= TH)
+				continue;
+			m = x + y * TW;
+			if(Kind[m] == 2 && !RemovedTops[m] && fabsf(Corners[m][0] - Corners[n][0]) <= 0.01f)
+			{
+				RemovedTops[m] = 1;
+				Stack[Top++] = m;
+			}
+		}
+	}
+
+	delete[] Corners;
+	delete[] Kind;
+	delete[] Stack;
+}
+
+BOOL Area::IsRemovedTop(int x, int y)
+{
+	return RemovedTops && x >= 0 && y >= 0 && x < ChunkWidth * CHUNK_WIDTH && y < ChunkHeight * CHUNK_HEIGHT
+		&& RemovedTops[x + y * ChunkWidth * CHUNK_WIDTH];
 }
 
 void Area::LoadRegions()

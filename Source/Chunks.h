@@ -199,6 +199,7 @@ public:
 
 // Mutators -----------------------------------------
 	void Load(FILE *fp);
+	static void LoadShape(FILE *fp, float *Heights, unsigned short *Draw);
 #ifdef BACKPORT_18
 	void LoadNew(FILE *fp);
 #endif
