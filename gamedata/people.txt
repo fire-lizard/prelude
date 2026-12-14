@@ -30476,7 +30476,7 @@
 (!What are you talking about?!
 	(say [My son Garmer wants to be a Guardian.  I suppose life around here isn't exciting enough for him.  Nothing I say seems to have any effect on him...])
 	(ask [<more>])
-	(saydesc [Garmer stops to examine the party for a moment.])
+	(saydesc [Saamel stops to examine the party for a moment.])
 	(say [You look like a well traveled group.  Perhaps you could find a means of persuading him to stay?])
 	(cond (ask [Of course] [No, we're busy with other things] [What's in it for us?])
 		(goto [Yes])
