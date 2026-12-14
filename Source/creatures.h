@@ -244,6 +244,8 @@ public:
 	//instead leaves the freed node linked in that group's used list, which
 	//~TextureGroup walks at exit and which any reuse of the block corrupts.
 	void ReleaseTexture();
+	//the same for a sheet held by something else (a Corpse keeps its creature's)
+	static void ReleaseSheet(ZSTexture *pSheet);
 
 // Display Functions --------------------------------
 	void Draw();

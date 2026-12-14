@@ -7860,13 +7860,17 @@ Creature *Creature::FindCreature(int UID)
 
 void Creature::ReleaseTexture()
 {
-	//a shared engine texture is not the group's to recycle
-	if(pTexture && Engine->GetTextureNum(pTexture) == -1)
-	{
-		PeopleTextures.FreeTexture(pTexture);
-	}
-
+	ReleaseSheet(pTexture);
 	pTexture = NULL;
+}
+
+void Creature::ReleaseSheet(ZSTexture *pSheet)
+{
+	//a shared engine texture is not the group's to recycle
+	if(pSheet && Engine->GetTextureNum(pSheet) == -1)
+	{
+		PeopleTextures.FreeTexture(pSheet);
+	}
 }
 
 void Creature::InitTextures()
