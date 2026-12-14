@@ -1159,14 +1159,27 @@ static void SetTintVert(D3DVERTEX *pVert, float x, float y, float z)
 	pVert->tv = 0.0f;
 }
 
+//only the caves whose impassable rock looks walkable.  Tinting every underground
+//area browned the sewers' wall tops and the floor round Lupin/fungi cave props.
+static const char *TintedAreas[] =
+{
+	"jerrockmines",
+	"darkpath",
+	"archives",		//the Monastery basement
+	"malpia",		//Malpia's Caves
+};
+
 void Area::DrawBlockedTint()
 {
-	//This was a list of cave names that grew by one every time another cave
-	//turned out to need it.  Area 0 is the valley - the only one outdoors, and
-	//the only one World::LoadAreas gives the "terrain" texture instead of
-	//"caveterrain".  So the engine already draws exactly this line, and rock you
-	//can't walk into now reads as rock everywhere underground.
-	if(GetID() == 0)
+	int n;
+
+	for(n = 0; n < (int)(sizeof(TintedAreas) / sizeof(TintedAreas[0])); n++)
+	{
+		if(!strcmp(Header.Name, TintedAreas[n]))
+			break;
+	}
+
+	if(n == (int)(sizeof(TintedAreas) / sizeof(TintedAreas[0])))
 		return;
 
 	//static: 192k of verts has no business on the stack
