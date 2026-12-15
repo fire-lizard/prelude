@@ -141,7 +141,7 @@ int ZSItemSlot::TransferItem(ZSWindow * target, int NumberItems, int x, int y) {
 		case SOURCE_INVENTORY:
 			InventoryWin *pIWin;
 			pIWin = (InventoryWin *)GetParent();
-			pIWin->GetOwner()->RemoveItem(pGI->GetItem(), NumberToTransfer);
+			pIWin->GetOwner()->RemoveItem(pGI);
 			pIWin->SetSlots();
 			return TRUE;
 			break;

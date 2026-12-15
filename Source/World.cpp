@@ -2386,6 +2386,18 @@ void World::LoadGame(const char *filename)
 	
 	fclose(fp);
 
+	//the opening dream gives each party member DIEOVERRIDE 140, its "all is lost" ending, and that ending
+	//clears it.  Saves can still carry it afterwards, and then the next of them to fall ends the fight,
+	//hides the inventory, deletes the creatures around the leader and moves the party to Kellen.  The
+	//dream is all combat, where nobody can save, so no save legitimately holds it.
+	for(n = 0; n < PreludeParty.GetNumMembers(); n++)
+	{
+		if(PreludeParty.GetMember(n)->GetData(INDEX_DIE_OVERRIDE).Value == 140)
+		{
+			PreludeParty.GetMember(n)->SetData(INDEX_DIE_OVERRIDE, 0);
+		}
+	}
+
 	Engine->Input()->setFreeCameraEnabled(1);
 
 	ZSDescribe *pDescribe;

@@ -60,31 +60,23 @@ void BarterWin::Reset()
 {
 	ZSWindow *pWin;
 	ZSItemSlot *pISlot;
-	Thing *pItem;
 
+	//hand back the staged items themselves: rebuilding them from item and count dropped enchantments
 	for(int n = 0; n < 4; n++)
 	{
 	//return items on the player's side to the target player
 		pISlot = (ZSItemSlot *)GetChild(IDC_BARTER_PLAYER_ITEM1 + n);
-		if(pISlot->Look())
+		if(pISlot->Look() && pISlot->Look()->GetItem())
 		{
-			pItem = pISlot->Look()->GetItem();
-			if(pItem)
-			{
-				pTarget->Give(pItem,pISlot->Look()->GetQuantity());
-				pISlot->Take();
-			}
+			pTarget->AddItem(pISlot->Look());
+			delete pISlot->Take();
 		}
 	//return items on the merchants side to the merchant
 		pISlot = (ZSItemSlot *)GetChild(IDC_BARTER_MERCHANT_ITEM1 + n);
-		if(pISlot->Look())
+		if(pISlot->Look() && pISlot->Look()->GetItem())
 		{
-			pItem = pISlot->Look()->GetItem();
-			if(pItem)
-			{
-				pMerchant->Give(pItem,pISlot->Look()->GetQuantity());
-				pISlot->Take();
-			}
+			pMerchant->AddItem(pISlot->Look());
+			delete pISlot->Take();
 		}
 	}
 	//unset any drach differences
@@ -160,19 +152,14 @@ void BarterWin::SetPlayer(Creature *pNewTarget)
 	}
 
 	ZSItemSlot *pISlot;
-	Thing *pItem;
 
 	for(int n = 0; n < 4; n++)
 	{
 		pISlot = (ZSItemSlot *)GetChild(IDC_BARTER_PLAYER_ITEM1 + n);
-		if(pISlot->Look())
+		if(pISlot->Look() && pISlot->Look()->GetItem())
 		{
-			pItem = pISlot->Look()->GetItem();
-			if(pItem)
-			{
-				pTarget->Give(pItem,pISlot->Look()->GetQuantity());
-				pISlot->Take();
-			}
+			pTarget->AddItem(pISlot->Look());
+			delete pISlot->Take();
 		}
 	}
 
@@ -211,8 +198,6 @@ void BarterWin::Transact()
 {
 	ZSWindow *pWin;
 	ZSItemSlot *pISlot;
-	Thing *pItem;
-	int Quantity;
 	//check to see that the merchant and player have enough room and drachs for the transaction
 	//if so
 	int DrachDifference;
@@ -239,27 +224,17 @@ void BarterWin::Transact()
 		{
 		//return items on the player's side to the target player
 			pISlot = (ZSItemSlot *)GetChild(IDC_BARTER_PLAYER_ITEM1 + n);
-			if(pISlot->Look())
+			if(pISlot->Look() && pISlot->Look()->GetItem())
 			{
-				pItem = pISlot->Look()->GetItem();
-				if(pItem)
-				{
-					Quantity = pISlot->Look()->GetQuantity();
-					pISlot->Take();
-					pMerchant->Give(pItem,Quantity);
-				}
+				pMerchant->AddItem(pISlot->Look());
+				delete pISlot->Take();
 			}
 		//return items on the merchants side to the merchant
 			pISlot = (ZSItemSlot *)GetChild(IDC_BARTER_MERCHANT_ITEM1 + n);
-			if(pISlot->Look())
+			if(pISlot->Look() && pISlot->Look()->GetItem())
 			{
-				pItem = pISlot->Look()->GetItem();
-				if(pItem)
-				{
-					Quantity = pISlot->Look()->GetQuantity();
-					pISlot->Take();
-					pTarget->Give(pItem,Quantity);
-				}
+				pTarget->AddItem(pISlot->Look());
+				delete pISlot->Take();
 			}
 		}
 
