@@ -148,6 +148,16 @@ void GameItem::Load(FILE *fp)
 	fread(&this->ModAmount,sizeof(int),1,fp);
 	fread(&this->ModEnd,sizeof(ULONG),1,fp);
 
+	//the shipped data was written by a debug build: most of its items carry 0xCDCDCDCD (never set)
+	//here.  No stat has that number, so the "enchantment" never expires, and AddItem won't stack
+	//an enchanted item.  Keep only a mark that names one of the item's stats.
+	if(!pItem || ModStat < 0 || ModStat >= pItem->GetNumFields())
+	{
+		ModStat = 0;
+		ModAmount = 0;
+		ModEnd = 0;
+	}
+
 	if (MeshNum == -1)
 		pMesh = NULL;
 	else

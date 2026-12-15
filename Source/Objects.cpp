@@ -587,7 +587,43 @@ BOOL Object::AddItem(Item *pItem, int Quantity)
 	
 BOOL Object::RemoveItem(GameItem *pGameItem)
 {
-	return RemoveItem(pGameItem->GetItem(),pGameItem->GetQuantity());
+	//by type alone an enchanted item and a plain one of the same kind look alike, and the first in the
+	//pack went instead of the one meant: take from this very entry, else from one enchanted the same way
+	Object *pOb = pContents;
+	while(pOb && pOb != pGameItem)
+		pOb = pOb->GetNext();
+	if(!pOb)
+	{
+		for(pOb = pContents; pOb; pOb = pOb->GetNext())
+		{
+			GameItem *pGI = (GameItem *)pOb;
+			if(pGI->GetItem() == pGameItem->GetItem() && pGI->GetModStat() == pGameItem->GetModStat() &&
+				pGI->GetModAmount() == pGameItem->GetModAmount() && pGI->GetModEnd() == pGameItem->GetModEnd())
+				break;
+		}
+	}
+	if(!pOb)
+		return RemoveItem(pGameItem->GetItem(),pGameItem->GetQuantity());
+
+	GameItem *pGI = (GameItem *)pOb;
+	if(pGI->GetQuantity() > pGameItem->GetQuantity())
+	{
+		pGI->SetQuantity(pGI->GetQuantity() - pGameItem->GetQuantity());
+		return TRUE;
+	}
+	if(pContents == pOb)
+	{
+		pContents = pOb->GetNext();
+	}
+	else
+	{
+		Object *pLast = pContents;
+		while(pLast->GetNext() != pOb)
+			pLast = pLast->GetNext();
+		pLast->SetNext(pOb->GetNext());
+	}
+	delete pGI;
+	return TRUE;
 }
 
 BOOL Object::RemoveItem(Item *pItem, int Quantity)

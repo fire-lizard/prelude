@@ -323,7 +323,7 @@ BOOL InventoryWin::ReceiveItem(Object *pToReceive, ZSWindow *pWinFrom, int x, in
 			if(this->GetOwner()->GetObjectType() == OBJECT_ITEM ||
 				((InventoryWin *)pWin)->GetOwner()->GetObjectType() == OBJECT_ITEM)
 			{
-				pOwner->AddItem(((GameItem *)pToReceive)->GetItem(),((GameItem *)pToReceive)->GetQuantity());
+				pOwner->AddItem((GameItem *)pToReceive);
 				SetSlots();
 				return TRUE;
 			}
@@ -343,7 +343,7 @@ BOOL InventoryWin::ReceiveItem(Object *pToReceive, ZSWindow *pWinFrom, int x, in
 			}
 			if(pCreature == pOwner)
 			{
-				pOwner->AddItem(((GameItem *)pToReceive)->GetItem(),((GameItem *)pToReceive)->GetQuantity());
+				pOwner->AddItem((GameItem *)pToReceive);
 				SetSlots();
 				return TRUE;
 			}
@@ -352,7 +352,7 @@ BOOL InventoryWin::ReceiveItem(Object *pToReceive, ZSWindow *pWinFrom, int x, in
 		else
 		if(pWin->GetType() == WINDOW_EQUIP)
 		{
-			pOwner->AddItem(((GameItem *)pToReceive)->GetItem(),((GameItem *)pToReceive)->GetQuantity());
+			pOwner->AddItem((GameItem *)pToReceive);
 			SetSlots();
 			return TRUE;
 		}

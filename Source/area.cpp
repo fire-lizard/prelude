@@ -295,50 +295,11 @@ float Area::GetTileHeight(int TileX, int TileY)
 
 float Area::GetTileHeight(int TileX, int TileY, DIRECTION_T Side)
 {
-	if(TileX < 0 || TileY < 0 || TileX >= this->Width || TileY >= this->Height)
-		return PreludeParty.GetLeader()->GetPosition()->z;
-
-	if(BigMap[TileX / CHUNK_TILE_WIDTH + TileY / CHUNK_TILE_HEIGHT * this->ChunkWidth])
-	{
-		return BigMap[TileX / CHUNK_TILE_WIDTH + TileY/CHUNK_TILE_WIDTH * this->ChunkWidth]->GetHeight(TileX % CHUNK_TILE_WIDTH, TileY % CHUNK_TILE_HEIGHT);
-	/*	float *pVerts;
-		pVerts = BigMap[TileX / CHUNK_TILE_WIDTH + TileY/CHUNK_TILE_WIDTH * this->ChunkWidth]->GetTile(TileX % CHUNK_TILE_WIDTH, TileY % CHUNK_TILE_HEIGHT);
-		switch(Side)
-		{
-		case NORTH:
-			return (pVerts[2] + pVerts[8]) / 2.0f;
-		case SOUTH:
-			return (pVerts[14] + pVerts[20]) / 2.0f;
-		case EAST:
-			return (pVerts[8] + pVerts[20]) / 2.0f;
-		case WEST:
-			return (pVerts[2] + pVerts[14]) / 2.0f;
-		case NORTHEAST:
-			return pVerts[8];
-		case SOUTHEAST:
-			return pVerts[20];
-		case SOUTHWEST:
-			return pVerts[14];
-		case NORTHWEST:
-			return pVerts[2];
-		default:
-			BOOL Flipped;
-			Flipped = BigMap[TileX / CHUNK_TILE_WIDTH + TileY/CHUNK_TILE_WIDTH * this->ChunkWidth]->IsFlipped(TileX % CHUNK_TILE_WIDTH, TileY % CHUNK_TILE_HEIGHT);
-			if(Flipped)
-			{
-				return (pVerts[2] + pVerts[20]) / 2.0f;
-			}
-			else
-			{
-				return (pVerts[8] + pVerts[14]) / 2.0f;
-			}
-		}
-	*/
-	}
-	else
-	{
-		return PreludeParty.GetLeader()->GetPosition()->z;
-	}
+	//Side was never used (its corner code is long commented out).  For a chunk that isn't loaded
+	//this used to answer the party leader's height, so an NPC walking out past the loaded chunks
+	//took the leader's z and was drawn under the floor or in the air while still hoverable; one
+	//with no schedule for the night never stepped again to correct it.  Read the real height.
+	return GetTileHeight(TileX, TileY);
 }
 
 Chunk *Area::GetChunk(int x, int y)
