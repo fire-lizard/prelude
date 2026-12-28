@@ -2604,34 +2604,38 @@ int Creature::RemoveMinorAction()
 
 }
 
+//FreshRoundPoints
+//	Action points a new round is worth: the maximum, less what the chest and leg
+//	armor slow a party member down
+static int FreshRoundPoints(Creature *pWho)
+{
+	int Points = pWho->GetData(INDEX_MAXACTIONPOINTS).Value;
+	if(PreludeParty.IsMember(pWho))
+	{
+		int ArmorCost = 0;
+		GameItem *pGI;
+		pGI = pWho->GetEquipment("CHEST");
+		if(pGI)
+			ArmorCost += pGI->GetData("SPEED").Value;
+		pGI = pWho->GetEquipment("LEGS");
+		if(pGI)
+			ArmorCost += pGI->GetData("SPEED").Value;
+		int ArmorFactor;
+		ArmorFactor = (pWho->GetData(INDEX_ARMOR).Value  - 10) / 10;
+		if (ArmorFactor > 5) ArmorFactor = 5;
+		if (ArmorFactor < 0) ArmorFactor = 0;
+		if(ArmorCost)
+			Points += ArmorFactor - ArmorCost;
+	}
+	return Points;
+}
+
 //StartRound
 //	Start a new combat round
 int Creature::StartRound()
 {
 	//reset AP to maximum
-	SetData(INDEX_ACTIONPOINTS,GetData(INDEX_ACTIONPOINTS).Value + GetData(INDEX_MAXACTIONPOINTS).Value);
-	if(PreludeParty.IsMember(this))
-	{
-		int CurAct = GetData(INDEX_ACTIONPOINTS).Value;
-		GameItem *pGI;
-		pGI = GetEquipment("CHEST");
-		if(pGI)
-			SetData(INDEX_ACTIONPOINTS, GetData(INDEX_ACTIONPOINTS).Value 
-						- pGI->GetData("SPEED").Value);
-		pGI = GetEquipment("LEGS");
-		if(pGI)
-			SetData(INDEX_ACTIONPOINTS, GetData(INDEX_ACTIONPOINTS).Value 
-						- pGI->GetData("SPEED").Value);
-		int ArmorFactor;
-		ArmorFactor = (GetData(INDEX_ARMOR).Value  - 10) / 10;
-		if (ArmorFactor > 5) ArmorFactor = 5;
-		if (ArmorFactor < 0) ArmorFactor = 0;
-		if(CurAct != GetData(INDEX_ACTIONPOINTS).Value)
-			SetData(INDEX_ACTIONPOINTS, GetData(INDEX_ACTIONPOINTS).Value + 
-				ArmorFactor); 
-	}
-	
-	
+	SetData(INDEX_ACTIONPOINTS,GetData(INDEX_ACTIONPOINTS).Value + FreshRoundPoints(this));
 	
 	if(GetData(INDEX_ACTIONPOINTS).Value > GetData(INDEX_MAXACTIONPOINTS).Value)
 	{
@@ -2656,22 +2660,8 @@ int Creature::StartRound()
 		SetData(INDEX_DODGE,0);
 	}
 
-	//make sure can attack at least once per round
-	GameItem *pGI;
-	pGI = this->GetEquipment("RIGHTHAND");
-	if(pGI)
-	{
-		SetData(INDEX_ATTACKPOINTS, pGI->GetData("SPEED").Value);
-	}
-	else
-	{
-		SetData(INDEX_ATTACKPOINTS, BASE_ATTACK_POINTS);
-	}
-
-	if(GetData(INDEX_ATTACKPOINTS).Value > GetData(INDEX_MAXACTIONPOINTS).Value)
-	{
-		SetData(INDEX_ATTACKPOINTS, GetData(INDEX_MAXACTIONPOINTS).Value);
-	}
+	//set what an attack costs this round
+	DoneOneAction();
 
 	//check for a start round over-ride and call it if it exists
 	return TRUE;
@@ -11294,5 +11284,18 @@ void Creature::DoneOneAction()
 	{
 		SetData(INDEX_ATTACKPOINTS, BASE_ATTACK_POINTS);
 	}
+
+	//make sure can attack at least once per round: no weapon costs more than a
+	//fresh round brings.  Comparing with the maximum alone forgot the armor, so a
+	//pike (12) in heavy armor (12 - 5 = 7 a round) could never be swung.
+	int Limit = FreshRoundPoints(this);
+	if(Limit > GetData(INDEX_MAXACTIONPOINTS).Value)
+		Limit = GetData(INDEX_MAXACTIONPOINTS).Value;
+	if(Limit < GetData(INDEX_ACTIONPOINTS).Value)
+		Limit = GetData(INDEX_ACTIONPOINTS).Value;
+	if(Limit < 1)
+		Limit = 1;
+	if(GetData(INDEX_ATTACKPOINTS).Value > Limit)
+		SetData(INDEX_ATTACKPOINTS, Limit);
 }
 
