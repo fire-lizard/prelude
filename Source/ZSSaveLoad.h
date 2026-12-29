@@ -80,6 +80,7 @@ private:
 public:
 	static LPDIRECTDRAWSURFACE7 LoadWinSurface;
 	int Command(int IDFrom, int Command, int Param);
+	int HandleKeys(BYTE *CurrentKeys, BYTE *LastKeys);
 
 	LoadWin(int ID, int x, int y, int width, int height);
 
@@ -92,6 +93,7 @@ private:
 public:
 	static LPDIRECTDRAWSURFACE7 SaveWinSurface;
 	int Command(int IDFrom, int Command, int Param);
+	int HandleKeys(BYTE *CurrentKeys, BYTE *LastKeys);
 
 	SaveWin(int ID, int x, int y, int width, int height);
 };

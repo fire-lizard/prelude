@@ -898,8 +898,7 @@ int ZSMainWindow::Command(int IDFrom, int Command, int Param)
 // Level-triggered PRESSED() is right for held keys (camera scrolling), wrong for
 // one-shot window opens: autorepeat re-dispatches while the key is still down, so
 // closing the main menu with a held ESC immediately reopened it. TAPPED() is the
-// key-down edge, matching how those windows check for ESC to close themselves.
-#define TAPPED(x) ((CurrentKeys[x] & 0x80) && !(LastKeys[x] & 0x80))
+// key-down edge (keybinds.h), matching how those windows check for the key that closes them.
 
 int ZSMainWindow::HandleKeys(BYTE *CurrentKeys, BYTE *LastKeys)
 {
@@ -1530,7 +1529,7 @@ if(PreludeWorld->IsEdittingEnabled())
 
 
 	
-	if(PRESSED(GameKeys[KEY_CHARACTER]))
+	if(TAPPED(GameKeys[KEY_CHARACTER]))
 	{
 		RunCharacterWin(PreludeParty.GetLeader());
 		return TRUE;
@@ -1563,6 +1562,8 @@ if(PreludeWorld->GetGameState() != GAME_STATE_COMBAT)
 		pMap->GoModal();
 		pMap->ReleaseFocus();
 		this->RemoveChild(pMap);
+		//CurrentKeys is live: an ESC that closed the map would open the main menu below
+		return TRUE;
 	}
 	else
 	if(TAPPED(GameKeys[KEY_NEXT_TARGET]) && PreludeWorld->InCombat())
@@ -1570,7 +1571,7 @@ if(PreludeWorld->GetGameState() != GAME_STATE_COMBAT)
 		TabToNextTarget();
 	}
 
-	if(PRESSED(GameKeys[KEY_MEMBER1]))
+	if(TAPPED(GameKeys[KEY_MEMBER1]))
 	{
 		if(PreludeParty.GetNumMembers() >= 1)
 		{
@@ -1580,7 +1581,7 @@ if(PreludeWorld->GetGameState() != GAME_STATE_COMBAT)
 	}
 
 
-	if(PRESSED(GameKeys[KEY_MEMBER2]))
+	if(TAPPED(GameKeys[KEY_MEMBER2]))
 	{
 		if(PreludeParty.GetNumMembers() >= 2)
 		{
@@ -1588,7 +1589,7 @@ if(PreludeWorld->GetGameState() != GAME_STATE_COMBAT)
 		}
 		return TRUE;
 	}
-	if(PRESSED(GameKeys[KEY_MEMBER3]))
+	if(TAPPED(GameKeys[KEY_MEMBER3]))
 	{
 		if(PreludeParty.GetNumMembers() >= 3)
 		{
@@ -1597,7 +1598,7 @@ if(PreludeWorld->GetGameState() != GAME_STATE_COMBAT)
 		return TRUE;
 	}
 	
-	if(PRESSED(GameKeys[KEY_MEMBER4]))
+	if(TAPPED(GameKeys[KEY_MEMBER4]))
 	{
 		if(PreludeParty.GetNumMembers() >= 4)
 		{
@@ -1606,7 +1607,7 @@ if(PreludeWorld->GetGameState() != GAME_STATE_COMBAT)
 		return TRUE;
 	}
 	
-	if(PRESSED(GameKeys[KEY_MEMBER5]))
+	if(TAPPED(GameKeys[KEY_MEMBER5]))
 	{
 		if(PreludeParty.GetNumMembers() >= 5)
 		{
@@ -1615,7 +1616,7 @@ if(PreludeWorld->GetGameState() != GAME_STATE_COMBAT)
 		return TRUE;
 	}
 
-	if(PRESSED(GameKeys[KEY_MEMBER6]))
+	if(TAPPED(GameKeys[KEY_MEMBER6]))
 	{
 		if(PreludeParty.GetNumMembers() >= 6)
 		{
@@ -1649,7 +1650,7 @@ if(PreludeWorld->GetGameState() != GAME_STATE_COMBAT)
 			TabToNextTarget();
 	}
 	
-	if(PRESSED(GameKeys[KEY_REST]))
+	if(TAPPED(GameKeys[KEY_REST]))
 	{
 		//show ranges
 		if(PreludeWorld->GetGameState() == GAME_STATE_COMBAT || PreludeWorld->GetCurAreaNum())

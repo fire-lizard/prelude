@@ -479,6 +479,19 @@ int ZSWindow::LeftButtonUp(int x, int y)
 	}
 
 	ReleaseFocus();
+
+	//the icon that opened us closes us too; we're modal, so its click comes here
+	if(BarIcon)
+	{
+		//ids repeat between windows (map markers are 100 and up), so it must be the bar's child
+		ZSWindow *pWin = GetMain()->GetBottomChild(x,y);
+		if(pWin->GetID() == BarIcon && pWin->GetParent() == GetMain()->GetChild(IDC_MAIN_MENUBAR))
+		{
+			Engine->Sound()->PlayEffect(26);
+			State = WINDOW_STATE_DONE;
+		}
+	}
+
 	//done
 	return TRUE; 
 } // LeftButtonUp

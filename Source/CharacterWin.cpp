@@ -13,6 +13,8 @@
 #include "mainwindow.h"
 #include "World.h"
 #include "ZSportrait.h"
+#include "party.h"
+#include "keybinds.h"
 #include <assert.h>
 
 void CharacterWin::Show()
@@ -283,7 +285,16 @@ BOOL CharacterWin::RightButtonUp(int x, int y)
 
 	ReleaseFocus();
 
-	SwitchToPortraitTarget(x,y);
+	if(!SwitchToPortraitTarget(x,y))
+	{
+		//right clicking the portrait that opened this screen closes it
+		ZSWindow *pWin;
+		pWin = GetMain()->GetBottomChild(x,y);
+		if(pWin->GetType() == WINDOW_PORTRAIT && ((ZSPortrait *)pWin)->GetTarget() == pTarget)
+		{
+			State = WINDOW_STATE_DONE;
+		}
+	}
 
 	//done
 	return TRUE;
@@ -377,7 +388,9 @@ int CharacterWin::HandleKeys(BYTE *CurrentKeys, BYTE* LastKeys)
 		ShowHelp("Character Screen");
 		return TRUE;
 	}
-	if(CurrentKeys[DIK_ESCAPE] & 0x80 && !(LastKeys[DIK_ESCAPE] & 0x80))
+	//escape, the character key, or the number key of the member shown
+	if(TAPPED(DIK_ESCAPE) || TAPPED(GameKeys[KEY_CHARACTER])
+		|| TAPPED(GameKeys[KEY_MEMBER1 + PreludeParty.GetMemberNum(pTarget)]))
 	{
 		State = WINDOW_STATE_DONE;
 	}

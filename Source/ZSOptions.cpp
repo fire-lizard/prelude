@@ -10,6 +10,8 @@
 #include "zsconfirm.h"
 #include "zsmessage.h"
 #include "ZSHelpWin.h"
+#include "zsmenubar.h"
+#include "keybinds.h"
 
 //options
 LPDIRECTDRAWSURFACE7 ZSOptionWin::OptionsSurface = NULL;
@@ -785,6 +787,7 @@ ZSOptionWin::ZSOptionWin(int NewID)
 	State = WINDOW_STATE_NORMAL;
 	Visible = FALSE;
 	Type = WINDOW_OPTIONS;
+	BarIcon = IDC_INTERFACEBAR_OPTIONS;
 	Moveable = FALSE;
 
 	RECT rBase;
@@ -1029,7 +1032,7 @@ void ZSOptionWin::Hide()
 }
 
 int ZSMainOptionsMenu::HandleKeys(BYTE *CurrentKeys, BYTE* LastKeys) {	
-	if (CurrentKeys[DIK_ESCAPE] & 0x80 && !(LastKeys[DIK_ESCAPE] & 0x80)) {
+	if (TAPPED(DIK_ESCAPE) || TAPPED(GameKeys[KEY_OPTIONS])) {
 		State = WINDOW_STATE_DONE;
 	}
 	return TRUE;
@@ -1100,6 +1103,7 @@ int ZSMainOptionsMenu::Command(int IDFrom, int Command, int Param)
 ZSMainOptionsMenu::ZSMainOptionsMenu(int NewID)
 {
 	ID = NewID;
+	BarIcon = IDC_INTERFACEBAR_OPTIONS;
 	State = WINDOW_STATE_NORMAL;
 	Bounds.left = 342;
 	Bounds.right = 458;
@@ -1156,7 +1160,7 @@ int ZSOptionWin::HandleKeys(BYTE *CurrentKeys, BYTE *LastKeys)
 		ShowHelp("Configure");
 		return TRUE;
 	}
-	if(CurrentKeys[DIK_ESCAPE] & 0x80)
+	if(TAPPED(DIK_ESCAPE) || TAPPED(GameKeys[KEY_OPTIONS]))
 	{
 		State = WINDOW_STATE_DONE;
 	}

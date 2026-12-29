@@ -6,6 +6,8 @@
 #include "ZsGetText.h"
 #include "ZSText.h"
 #include "ZSutilities.h"
+#include "zsmenubar.h"
+#include "keybinds.h"
 #include <algorithm>
 
 #define MAX_GAMES_SHOWN 5
@@ -467,9 +469,20 @@ int LoadWin::Command(int IDFrom, int Command, int Param)
 }
 
 
+int LoadWin::HandleKeys(BYTE *CurrentKeys, BYTE *LastKeys)
+{
+	if(TAPPED(DIK_ESCAPE) || TAPPED(GameKeys[KEY_LOAD]) || TAPPED(GameKeys[KEY_OPTIONS]))
+	{
+		State = WINDOW_STATE_DONE;
+		return TRUE;
+	}
+	return ZSWindow::HandleKeys(CurrentKeys, LastKeys);
+}
+
 LoadWin::LoadWin(int NewID, int x, int y, int width, int height)
 {
 	ID = NewID;
+	BarIcon = IDC_INTERFACEBAR_OPTIONS;
 	State = WINDOW_STATE_NORMAL;
 	ReturnCode = 0;
 	Moveable = FALSE;
@@ -513,9 +526,21 @@ int SaveWin::Command(int IDFrom, int Command, int Param)
 	return TRUE;
 }
 
+int SaveWin::HandleKeys(BYTE *CurrentKeys, BYTE *LastKeys)
+{
+	if(TAPPED(DIK_ESCAPE) || TAPPED(GameKeys[KEY_OPTIONS])
+		|| (TAPPED(GameKeys[KEY_SAVE]) && (CurrentKeys[DIK_LCONTROL] & 0x80 || CurrentKeys[DIK_RCONTROL] & 0x80)))
+	{
+		State = WINDOW_STATE_DONE;
+		return TRUE;
+	}
+	return ZSWindow::HandleKeys(CurrentKeys, LastKeys);
+}
+
 SaveWin::SaveWin(int NewID, int x, int y, int width, int height)
 {
 	ID = NewID;
+	BarIcon = IDC_INTERFACEBAR_OPTIONS;
 	State = WINDOW_STATE_NORMAL;
 	ReturnCode = 0;
 	Moveable = FALSE;

@@ -32,6 +32,9 @@ extern int GameKeys[NUM_GAME_KEYS];
 // Reads "ACTION = KEY" lines; unknown, reserved or missing entries keep their defaults.
 void LoadKeyBindings(const char *filename);
 
+// a fresh press of key x inside a HandleKeys; a key still held from before does not count
+#define TAPPED(x) ((CurrentKeys[x] & 0x80) && !(LastKeys[x] & 0x80))
+
 // DIK_ code for a key name such as "TAB" or "NUMPAD5", or -1
 int KeyFromName(const char *name);
 

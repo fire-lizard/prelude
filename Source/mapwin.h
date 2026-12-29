@@ -46,9 +46,6 @@ public:
 
 	int Command(int IDFrom, int Command, int Param);
 
-	int LeftButtonDown(int x, int y, int doubleClick);
-	int LeftButtonUp(int x, int y);
-
 	int MoveMouse(long *x, long *y, long *z);
 
 	int HandleKeys(BYTE *CurrentKeys, BYTE *LastKeys);
