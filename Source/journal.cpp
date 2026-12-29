@@ -6,6 +6,7 @@
 #include "journal.h"
 #include "ZSutilities.h"
 #include "zsbutton.h"
+#include "zsmenubar.h"
 #include "ZSText.h"
 #include "ZSListBox.h"
 #include "ZSEngine.h"
@@ -869,6 +870,7 @@ JournalWin::JournalWin(int NewID, int x, int y, int width, int height)
 {
 	ID = NewID;
 	Type = WINDOW_JOURNAL;
+	BarIcon = IDC_INTERFACEBAR_JOURNAL;
 	Visible = FALSE;
 	Moveable = FALSE;
 	Bounds.left = x;

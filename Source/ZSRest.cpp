@@ -8,6 +8,8 @@
 #include "ZSHelpWin.h"
 #include "events.h"
 #include "Flags.h"
+#include "zsmenubar.h"
+#include "keybinds.h"
 
 
 typedef enum
@@ -210,6 +212,7 @@ ZSRest::ZSRest(int NewID, int x, int y, int width, int height)
 	LoadRestOptions();
 	
 	ID = NewID;
+	BarIcon = IDC_INTERFACEBAR_REST;
 	Moveable = FALSE;
 	State = WINDOW_STATE_NORMAL;
 	Visible = TRUE;
@@ -460,7 +463,7 @@ int ZSRest::HandleKeys(BYTE *CurrentKeys, BYTE *LastKeys)
 		ShowHelp("Rest Screen");
 		return TRUE;
 	}
-	if(CurrentKeys[DIK_ESCAPE] & 0x80)
+	if(TAPPED(DIK_ESCAPE) || TAPPED(GameKeys[KEY_REST]))
 	{
 		State = WINDOW_STATE_DONE;
 	}

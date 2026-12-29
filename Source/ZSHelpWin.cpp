@@ -5,6 +5,8 @@
 #include "ZSEngine.h"
 #include "ZSutilities.h"
 #include "zsdescribe.h"
+#include "zsmenubar.h"
+#include "keybinds.h"
 
 #if defined(__linux__) || defined(__APPLE__)
 #include "linux_aux_wrapper.h"
@@ -144,6 +146,7 @@ ZSHelpWin::ZSHelpWin(int NewID, const char *Topic)
 {
 	Type = WINDOW_TALK;
 	ID = NewID;
+	BarIcon = IDC_INTERFACEBAR_HELP;
 	Visible = FALSE;
 	State = WINDOW_STATE_NORMAL;
 	Moveable = FALSE;
@@ -234,7 +237,7 @@ ZSHelpWin::ZSHelpWin(int NewID, const char *Topic)
 
 int ZSHelpWin::HandleKeys(BYTE* CurrentKeys, BYTE* LastKeys)
 {
-	if (CurrentKeys[DIK_ESCAPE] & 0x80 && !(LastKeys[DIK_ESCAPE] & 0x80))
+	if (TAPPED(DIK_ESCAPE) || TAPPED(DIK_F1) || TAPPED(GameKeys[KEY_HELP]))
 	{
 		State = WINDOW_STATE_DONE;
 	}

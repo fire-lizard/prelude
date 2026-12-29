@@ -232,6 +232,11 @@ void ZSInput_key_event(GLFWwindow* window, int ikey, int scancode, int action, i
 	}
 
 	if (input_focused_window->GetState() == WINDOW_STATE_DONE) {
+		// it is closing and takes no more keys, but losing the release of the key that
+		// closed it would leave that key "held", and its next press would do nothing
+		if (action == GLFW_RELEASE) {
+			input_key_state[opengl_translate_glfw_to_dinput(ikey)] = 0x0;
+		}
 		return;
 	}
 
@@ -380,6 +385,11 @@ void ZSInputSystem::Update(ZSWindow *pWin)
 						LeftButtonUpHandled = TRUE;
 						LeftButtonDownHandled = FALSE;
 
+						// Commit the release first. The handler can run a nested GoModal()
+						// loop, which still saw this button as down and so ignored the
+						// next click unless the mouse had moved in between.
+						MouseState.rgbButtons[0] = ms.rgbButtons[0];
+
 						//if not send a message to the input focus
 						pWin->LeftButtonUp(rMouseScreen.left,rMouseScreen.top);
 					}
@@ -416,6 +426,9 @@ void ZSInputSystem::Update(ZSWindow *pWin)
 					{
 						RightButtonUpHandled = TRUE;
 						RightButtonDownHandled = FALSE;
+
+						//as for the left button above
+						MouseState.rgbButtons[1] = ms.rgbButtons[1];
 
 						//if not send message
 						pWin->RightButtonUp(rMouseScreen.left,rMouseScreen.top);

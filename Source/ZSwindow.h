@@ -166,6 +166,8 @@ class ZSWindow
 
 		int Border; //width of window border if any
 
+		int BarIcon = 0; //interface bar icon that opens this window, if any; clicking it again closes it
+
 		static LPDIRECTDRAWSURFACE7 lpddsParchment;
 		static LPDIRECTDRAWSURFACE7 lpddsWood;
 		static LPDIRECTDRAWSURFACE7 lpddsVBorder[4];
